@@ -46,7 +46,7 @@ private:
     QWidget* buildChordTab();
     QWidget* buildSteganographyTab();
 
-    void sendCommand(const QString& cmd);
+    void sendCommand(const QString& cmd, const QString& logHint = {});
     void appendLog(const QString& msg);
 
     // Network

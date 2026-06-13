@@ -13,6 +13,7 @@
 #include <QHBoxLayout>
 #include <QFormLayout>
 #include <QGroupBox>
+#include <QFile>
 #include <QFileDialog>
 #include <QSplitter>
 #include <QMenuBar>
@@ -302,17 +303,40 @@ void MainWindow::onReadyRead()
         m_buffer.remove(0, idx + 1);
 
         if (!line.isEmpty()) {
-            appendLog("[<<] " + line);
+            // Truncate huge base64 lines in the log
+            QString logLine = line;
+            if (logLine.size() > 120)
+                logLine = logLine.left(60) + "...[" + QString::number(logLine.size()) + " chars]...";
+            appendLog("[<<] " + logLine);
 
-            // Route response to the appropriate output widget
             if (m_pendingCmd.startsWith("AES_ENCRYPT") || m_pendingCmd.startsWith("AES_DECRYPT"))
                 m_aesOutput->setText(line);
             else if (m_pendingCmd.startsWith("SHA384"))
                 m_shaOutput->setPlainText(line);
             else if (m_pendingCmd.startsWith("CHORD"))
                 m_chordOut->setText(line);
-            else if (m_pendingCmd.startsWith("STEG"))
+            else if (m_pendingCmd.startsWith("STEG_EMBED")) {
+                if (line.startsWith("error")) {
+                    m_stegOut->setPlainText(line);
+                } else {
+                    const QByteArray imgData = QByteArray::fromBase64(line.toLatin1());
+                    const QString dstPath = m_stegDstPath->text();
+                    if (dstPath.isEmpty()) {
+                        m_stegOut->setPlainText("Изображение получено, но путь для сохранения не указан.");
+                    } else {
+                        QFile outFile(dstPath);
+                        if (outFile.open(QIODevice::WriteOnly)) {
+                            outFile.write(imgData);
+                            outFile.close();
+                            m_stegOut->setPlainText("ok: сохранено в " + dstPath);
+                        } else {
+                            m_stegOut->setPlainText("Ошибка сохранения: " + dstPath);
+                        }
+                    }
+                }
+            } else if (m_pendingCmd.startsWith("STEG_EXTRACT")) {
                 m_stegOut->setPlainText(line);
+            }
 
             m_pendingCmd.clear();
         }
@@ -321,14 +345,14 @@ void MainWindow::onReadyRead()
 
 // ─── Command sending ──────────────────────────────────────────────────────────
 
-void MainWindow::sendCommand(const QString& cmd)
+void MainWindow::sendCommand(const QString& cmd, const QString& logHint)
 {
     if (!m_socket || m_socket->state() != QAbstractSocket::ConnectedState) {
         QMessageBox::warning(this, "Нет подключения", "Сначала подключитесь к серверу.");
         return;
     }
     m_pendingCmd = cmd;
-    appendLog("[>>] " + cmd);
+    appendLog("[>>] " + (logHint.isEmpty() ? cmd : logHint));
     m_socket->write((cmd + "\n").toUtf8());
 }
 
@@ -364,13 +388,38 @@ void MainWindow::onChord()
 
 void MainWindow::onSteganographyEmbed()
 {
-    sendCommand(QString("STEG_EMBED|%1|%2|%3")
-                .arg(m_stegSrcPath->text())
-                .arg(m_stegDstPath->text())
-                .arg(m_stegMessage->text()));
+    const QString srcPath = m_stegSrcPath->text();
+    if (srcPath.isEmpty()) {
+        QMessageBox::warning(this, "Ошибка", "Укажите исходное изображение.");
+        return;
+    }
+    QFile f(srcPath);
+    if (!f.open(QIODevice::ReadOnly)) {
+        QMessageBox::warning(this, "Ошибка", "Не удалось открыть файл:\n" + srcPath);
+        return;
+    }
+    const QString b64 = QString::fromLatin1(f.readAll().toBase64());
+    f.close();
+
+    const QString cmd = QString("STEG_EMBED|%1|%2").arg(b64, m_stegMessage->text());
+    sendCommand(cmd, QString("STEG_EMBED|[%1 байт base64]|%2").arg(b64.size()).arg(m_stegMessage->text()));
 }
 
 void MainWindow::onSteganographyExtract()
 {
-    sendCommand("STEG_EXTRACT|" + m_stegExtPath->text());
+    const QString srcPath = m_stegExtPath->text();
+    if (srcPath.isEmpty()) {
+        QMessageBox::warning(this, "Ошибка", "Укажите изображение.");
+        return;
+    }
+    QFile f(srcPath);
+    if (!f.open(QIODevice::ReadOnly)) {
+        QMessageBox::warning(this, "Ошибка", "Не удалось открыть файл:\n" + srcPath);
+        return;
+    }
+    const QString b64 = QString::fromLatin1(f.readAll().toBase64());
+    f.close();
+
+    sendCommand("STEG_EXTRACT|" + b64,
+                QString("STEG_EXTRACT|[%1 байт base64]").arg(b64.size()));
 }

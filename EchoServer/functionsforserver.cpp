@@ -1,5 +1,6 @@
 #include "functionsforserver.h"
 
+#include <QBuffer>
 #include <QCryptographicHash>
 #include <QImage>
 #include <QStringList>
@@ -37,8 +38,8 @@ QString parsing(const QString& command)
         return chordMethod(a, b, eps);
     }
 
-    if (cmd == "STEG_EMBED" && parts.size() >= 4)
-        return steganographyEmbed(parts[1], parts[2], parts.mid(3).join('|'));
+    if (cmd == "STEG_EMBED" && parts.size() >= 3)
+        return steganographyEmbed(parts[1], parts.mid(2).join('|'));
 
     if (cmd == "STEG_EXTRACT" && parts.size() >= 2)
         return steganographyExtract(parts[1]);
@@ -160,11 +161,12 @@ QString chordMethod(double a, double b, double eps)
 
 // Steganography (LSB in RGB channels)
 
-QString steganographyEmbed(const QString& srcPath, const QString& dstPath, const QString& message)
+QString steganographyEmbed(const QString& base64Image, const QString& message)
 {
-    QImage img(srcPath);
-    if (img.isNull())
-        return "error: cannot load " + srcPath;
+    const QByteArray imgData = QByteArray::fromBase64(base64Image.toLatin1());
+    QImage img;
+    if (!img.loadFromData(imgData))
+        return "error: cannot decode image";
 
     img = img.convertToFormat(QImage::Format_ARGB32);
 
@@ -204,17 +206,21 @@ QString steganographyEmbed(const QString& srcPath, const QString& dstPath, const
         }
     }
 
-    if (!img.save(dstPath))
-        return "error: cannot save to " + dstPath;
+    QByteArray resultData;
+    QBuffer buf(&resultData);
+    buf.open(QIODevice::WriteOnly);
+    if (!img.save(&buf, "PNG"))
+        return "error: cannot encode result image";
 
-    return "ok: " + dstPath;
+    return QString::fromLatin1(resultData.toBase64());
 }
 
-QString steganographyExtract(const QString& imagePath)
+QString steganographyExtract(const QString& base64Image)
 {
-    QImage img(imagePath);
-    if (img.isNull())
-        return "error: cannot load " + imagePath;
+    const QByteArray imgData = QByteArray::fromBase64(base64Image.toLatin1());
+    QImage img;
+    if (!img.loadFromData(imgData))
+        return "error: cannot decode image";
 
     img = img.convertToFormat(QImage::Format_ARGB32);
 
