@@ -21,7 +21,7 @@ MyTcpServer::MyTcpServer(QObject* parent) : QObject(parent)
     if (!mTcpServer->listen(QHostAddress::Any, 34943)) {
         qDebug() << "server is not started";
     } else {
-        qDebug() << "server is started on port 33333";
+        qDebug() << "server is started on port 34943";
     }
 }
 

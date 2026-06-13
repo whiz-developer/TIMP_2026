@@ -11,7 +11,7 @@ services:
       - server_data:/app
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "bash", "-c", "echo 'SHA384:test' | nc -q1 localhost 33333"]
+      test: ["CMD", "bash", "-c", "echo 'SHA384:test' | nc -q1 localhost 34943"]
       interval: 30s
       timeout: 10s
       retries: 3
