@@ -341,22 +341,22 @@ void MainWindow::appendLog(const QString& msg)
 
 void MainWindow::onAesEncrypt()
 {
-    sendCommand(QString("AES_ENCRYPT:%1:%2").arg(m_aesKey->text(), m_aesInput->text()));
+    sendCommand(QString("AES_ENCRYPT|%1|%2").arg(m_aesKey->text(), m_aesInput->text()));
 }
 
 void MainWindow::onAesDecrypt()
 {
-    sendCommand(QString("AES_DECRYPT:%1:%2").arg(m_aesKey->text(), m_aesInput->text()));
+    sendCommand(QString("AES_DECRYPT|%1|%2").arg(m_aesKey->text(), m_aesInput->text()));
 }
 
 void MainWindow::onSha384()
 {
-    sendCommand("SHA384:" + m_shaInput->text());
+    sendCommand("SHA384|" + m_shaInput->text());
 }
 
 void MainWindow::onChord()
 {
-    sendCommand(QString("CHORD:%1:%2:%3")
+    sendCommand(QString("CHORD|%1|%2|%3")
                 .arg(m_chordA->value())
                 .arg(m_chordB->value())
                 .arg(m_chordEps->value()));
@@ -364,7 +364,7 @@ void MainWindow::onChord()
 
 void MainWindow::onSteganographyEmbed()
 {
-    sendCommand(QString("STEG_EMBED:%1:%2:%3")
+    sendCommand(QString("STEG_EMBED|%1|%2|%3")
                 .arg(m_stegSrcPath->text())
                 .arg(m_stegDstPath->text())
                 .arg(m_stegMessage->text()));
@@ -372,5 +372,5 @@ void MainWindow::onSteganographyEmbed()
 
 void MainWindow::onSteganographyExtract()
 {
-    sendCommand("STEG_EXTRACT:" + m_stegExtPath->text());
+    sendCommand("STEG_EXTRACT|" + m_stegExtPath->text());
 }

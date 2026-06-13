@@ -18,7 +18,7 @@ MyTcpServer::MyTcpServer(QObject* parent) : QObject(parent)
     connect(mTcpServer, &QTcpServer::newConnection,
             this, &MyTcpServer::slotNewConnection);
 
-    if (!mTcpServer->listen(QHostAddress::Any, 33333)) {
+    if (!mTcpServer->listen(QHostAddress::Any, 34943)) {
         qDebug() << "server is not started";
     } else {
         qDebug() << "server is started on port 33333";
@@ -32,8 +32,8 @@ void MyTcpServer::slotNewConnection()
 
     mTcpSocket->write(
         "TIMP Server ready.\r\n"
-        "Commands: SHA384:<data>  AES_ENCRYPT:<key>:<text>  AES_DECRYPT:<key>:<hex>\r\n"
-        "          CHORD:<a>:<b>:<eps>  STEG_EMBED:<src>:<dst>:<msg>  STEG_EXTRACT:<path>\r\n"
+        "Commands: SHA384|<data>  AES_ENCRYPT|<key>|<text>  AES_DECRYPT|<key>|<hex>\r\n"
+        "          CHORD|<a>|<b>|<eps>  STEG_EMBED|<src>|<dst>|<msg>  STEG_EXTRACT|<path>\r\n"
     );
 
     connect(mTcpSocket, &QTcpSocket::readyRead,

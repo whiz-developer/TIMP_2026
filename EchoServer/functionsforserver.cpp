@@ -16,14 +16,14 @@ QString parsing(const QString& command)
 {
     if (command.isEmpty()) return "error";
 
-    const QStringList parts = command.split(':');
+    const QStringList parts = command.split('|');
     const QString cmd = parts[0].toUpper().trimmed();
 
     if (cmd == "SHA384" && parts.size() >= 2)
-        return sha384Hash(parts.mid(1).join(':'));
+        return sha384Hash(parts.mid(1).join('|'));
 
     if (cmd == "AES_ENCRYPT" && parts.size() >= 3)
-        return aesEncrypt(parts[1], parts.mid(2).join(':'));
+        return aesEncrypt(parts[1], parts.mid(2).join('|'));
 
     if (cmd == "AES_DECRYPT" && parts.size() >= 3)
         return aesDecrypt(parts[1], parts[2]);
@@ -38,7 +38,7 @@ QString parsing(const QString& command)
     }
 
     if (cmd == "STEG_EMBED" && parts.size() >= 4)
-        return steganographyEmbed(parts[1], parts[2], parts.mid(3).join(':'));
+        return steganographyEmbed(parts[1], parts[2], parts.mid(3).join('|'));
 
     if (cmd == "STEG_EXTRACT" && parts.size() >= 2)
         return steganographyExtract(parts[1]);
