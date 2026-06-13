@@ -22,7 +22,7 @@
 #    && cmake --build . --target EchoServer -j"$(nproc)"
 #RUN rm -rf /build
 #
-#EXPOSE 33333
+#EXPOSE 34943
 #CMD ["/app/EchoServer/EchoServer"]
 
 
@@ -51,5 +51,5 @@ RUN qmake6 "CONFIG+=release" /build/TIMP_2026.pro \
 
 RUN rm -rf /build
 
-EXPOSE 33333
+EXPOSE 34943
 CMD ["/app/EchoServer/EchoServer"]

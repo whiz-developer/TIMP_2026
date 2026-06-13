@@ -15,7 +15,7 @@ ConnectionDialog::ConnectionDialog(QWidget* parent) : QDialog(parent)
     m_hostEdit = new QLineEdit("localhost", this);
     m_portSpin = new QSpinBox(this);
     m_portSpin->setRange(1, 65535);
-    m_portSpin->setValue(33333);
+    m_portSpin->setValue(34943);
 
     auto* form = new QFormLayout;
     form->addRow("Хост:", m_hostEdit);
