@@ -6,7 +6,7 @@ services:
       network: host
     container_name: timp_server
     ports:
-      - "33333:33333"
+      - "34943:34943"
     volumes:
       - server_data:/app
     restart: unless-stopped
