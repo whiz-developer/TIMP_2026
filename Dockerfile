@@ -1,40 +1,55 @@
-# ── Stage 1: build ────────────────────────────────────────────────────────────
-FROM ubuntu:22.04 AS builder
+#FROM ubuntu:24.04
+#
+#ENV DEBIAN_FRONTEND=noninteractive
+#ENV QT_QPA_PLATFORM=offscreen
+#
+#RUN apt-get update && apt-get install -y \
+#    build-essential \
+#    cmake \
+#    ninja-build \
+#    qt6-base-dev \
+#    libssl-dev \
+#    libqt6network6 \
+#    libqt6sql6 \
+#    libqt6sql6-sqlite \
+#    && rm -rf /var/lib/apt/lists/*
+#
+#WORKDIR /build
+#COPY . .
+#
+#WORKDIR /app
+#RUN cmake -G Ninja -DCMAKE_BUILD_TYPE=Release /build \
+#    && cmake --build . --target EchoServer -j"$(nproc)"
+#RUN rm -rf /build
+#
+#EXPOSE 33333
+#CMD ["/app/EchoServer/EchoServer"]
+
+
+FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
-
-RUN apt-get update && apt-get install -y \
-    qtbase5-dev \
-    qt5-qmake \
-    libqt5sql5-sqlite \
-    libqt5gui5 \
-    libssl-dev \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /build
-COPY EchoServer/ ./
-RUN qmake EchoServer.pro && make -j"$(nproc)"
-
-# ── Stage 2: runtime ──────────────────────────────────────────────────────────
-FROM ubuntu:22.04
-
-ENV DEBIAN_FRONTEND=noninteractive
-# Allow QImage to work in a headless container
 ENV QT_QPA_PLATFORM=offscreen
 
 RUN apt-get update && apt-get install -y \
-    libqt5core5a \
-    libqt5network5 \
-    libqt5sql5 \
-    libqt5sql5-sqlite \
-    libqt5gui5 \
-    libssl3 \
+    build-essential \
+    make \
+    qt6-base-dev \
+    libssl-dev \
+    libqt6network6 \
+    libqt6sql6 \
+    libqt6sql6-sqlite \
     && rm -rf /var/lib/apt/lists/*
 
+WORKDIR /build
+COPY . .
+
 WORKDIR /app
-COPY --from=builder /build/EchoServer /app/EchoServer
+
+RUN qmake6 "CONFIG+=release" /build/TIMP_2026.pro \
+    && make sub-EchoServer -j"$(nproc)"
+
+RUN rm -rf /build
 
 EXPOSE 33333
-
-CMD ["/app/EchoServer"]
+CMD ["/app/EchoServer/EchoServer"]

@@ -46,15 +46,14 @@ void MyTcpServer::slotServerRead()
 {
     m_buffer.append(mTcpSocket->readAll());
 
-    // Process every complete line (terminated by \n or \x01)
     while (true) {
         int nlIdx  = m_buffer.indexOf('\n');
         int delIdx = m_buffer.indexOf('\x01');
 
         int idx = -1;
-        if      (nlIdx  != -1 && delIdx != -1) idx = qMin(nlIdx, delIdx);
-        else if (nlIdx  != -1)                 idx = nlIdx;
-        else if (delIdx != -1)                 idx = delIdx;
+        if (nlIdx  != -1 && delIdx != -1) idx = qMin(nlIdx, delIdx);
+        else if (nlIdx  != -1) idx = nlIdx;
+        else if (delIdx != -1) idx = delIdx;
         else break;
 
         const QString command = QString::fromUtf8(m_buffer.left(idx)).trimmed();

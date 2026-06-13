@@ -4,12 +4,12 @@
 int main(int argc, char* argv[])
 {
     QApplication a(argc, argv);
-    a.setApplicationName("TIMP 2026 Client");
-    a.setApplicationVersion("1.0");
-    a.setOrganizationName("MAMI");
+    QApplication::setApplicationName("TIMP 2026 Client");
+    QApplication::setApplicationVersion("1.0");
+    QApplication::setOrganizationName("MAMI");
 
     MainWindow w;
     w.show();
 
-    return a.exec();
+    return QApplication::exec();
 }

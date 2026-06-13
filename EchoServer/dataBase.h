@@ -7,7 +7,6 @@
 #include <QDebug>
 #include <QString>
 
-// Singleton database wrapper (Meyers singleton — no manual memory management).
 class DataBase
 {
 public:
@@ -16,7 +15,7 @@ public:
         return db;
     }
 
-    bool open(const QString& path = "server.db") {
+    bool open(const QString& path = "Test.db") {
         m_db = QSqlDatabase::addDatabase("QSQLITE", "server_connection");
         m_db.setDatabaseName(path);
         if (!m_db.open()) {
@@ -33,7 +32,7 @@ public:
         return true;
     }
 
-    void log(const QString& command, const QString& result) {
+    void log(const QString& command, const QString& result) const {
         if (!m_opened) return;
         QSqlQuery q(m_db);
         q.prepare("INSERT INTO logs(command, result) VALUES(:cmd, :res)");
@@ -52,4 +51,4 @@ private:
     bool         m_opened;
 };
 
-#endif // DATABASE_H
+#endif

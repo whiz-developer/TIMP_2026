@@ -27,15 +27,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
     buildUi();
 }
 
-// ─── UI construction ──────────────────────────────────────────────────────────
-
 void MainWindow::buildUi()
 {
-    // Menu bar
     auto* menuFile = menuBar()->addMenu("&Файл");
-    auto* actConnect = menuFile->addAction("&Подключиться...");
-    auto* actDisconn = menuFile->addAction("&Отключиться");
-    auto* actQuit    = menuFile->addAction("&Выход");
+    const auto* actConnect = menuFile->addAction("&Подключиться...");
+    const auto* actDisconn = menuFile->addAction("&Отключиться");
+    const auto* actQuit    = menuFile->addAction("&Выход");
     connect(actConnect, &QAction::triggered, this, &MainWindow::onConnectClicked);
     connect(actDisconn, &QAction::triggered, this, [this]{ if(m_socket) m_socket->disconnectFromHost(); });
     connect(actQuit,    &QAction::triggered, this, &QWidget::close);
@@ -49,7 +46,6 @@ void MainWindow::buildUi()
             "Метод хорд, Стеганография (LSB).");
     });
 
-    // Central splitter: tabs | log
     auto* splitter = new QSplitter(Qt::Vertical, this);
 
     auto* tabs = new QTabWidget(splitter);

@@ -1,7 +1,8 @@
-QT -= gui
+TEMPLATE = app
+TARGET = Singleton
+CONFIG += c++17
 
-CONFIG += c++17 console
-CONFIG -= app_bundle
+QT += core sql
 
-SOURCES += main.cpp
-HEADERS += singleton_classic.h singleton_safe.h
+SOURCES += \
+    main.cpp

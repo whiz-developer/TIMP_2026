@@ -1,7 +1,6 @@
 #ifndef MYTCPSERVER_H
 #define MYTCPSERVER_H
 
-#include <QObject>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QByteArray>
@@ -11,7 +10,7 @@ class MyTcpServer : public QObject
     Q_OBJECT
 public:
     explicit MyTcpServer(QObject* parent = nullptr);
-    ~MyTcpServer();
+    ~MyTcpServer() override;
 
 public slots:
     void slotNewConnection();
@@ -20,8 +19,8 @@ public slots:
 
 private:
     QTcpServer* mTcpServer;
-    QTcpSocket* mTcpSocket;
-    QByteArray  m_buffer;   // accumulates partial commands between readyRead signals
+    QTcpSocket* mTcpSocket{};
+    QByteArray  m_buffer;
 };
 
-#endif // MYTCPSERVER_H
+#endif

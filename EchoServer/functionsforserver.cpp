@@ -11,7 +11,6 @@
 // f(x) = x^3 - x - 2  (root ≈ 1.5213797)
 static double f(double x) { return x * x * x - x - 2.0; }
 
-// ─── Protocol dispatcher ────────────────────────────────────────────────────
 
 QString parsing(const QString& command)
 {
@@ -47,21 +46,21 @@ QString parsing(const QString& command)
     return "error";
 }
 
-// ─── AES-128-CBC (OpenSSL EVP) ───────────────────────────────────────────────
+// AES-128-CBC (OpenSSL EVP)
 
 static QByteArray makeKey(const QString& key)
 {
     QByteArray k = key.toUtf8();
-    k.resize(16);   // zero-pad or truncate to 16 bytes (AES-128)
+    k.resize(16);
     return k;
 }
 
-static const QByteArray kIV(16, '\0');  // fixed IV — suitable for a demo
+static const QByteArray kIV(16, '\0');
 
 QString aesEncrypt(const QString& key, const QString& plaintext)
 {
-    QByteArray keyBytes  = makeKey(key);
-    QByteArray plainBytes = plaintext.toUtf8();
+    const QByteArray keyBytes  = makeKey(key);
+    const QByteArray plainBytes = plaintext.toUtf8();
 
     EVP_CIPHER_CTX* ctx = EVP_CIPHER_CTX_new();
     if (!ctx) return "error";
@@ -71,7 +70,7 @@ QString aesEncrypt(const QString& key, const QString& plaintext)
                            reinterpret_cast<const unsigned char*>(kIV.constData())) != 1) {
         EVP_CIPHER_CTX_free(ctx);
         return "error";
-    }
+                           }
 
     QByteArray out(plainBytes.size() + 16, '\0');
     int len = 0, finalLen = 0;
@@ -91,8 +90,8 @@ QString aesEncrypt(const QString& key, const QString& plaintext)
 
 QString aesDecrypt(const QString& key, const QString& ciphertextHex)
 {
-    QByteArray keyBytes   = makeKey(key);
-    QByteArray cipherBytes = QByteArray::fromHex(ciphertextHex.toLatin1());
+    const QByteArray keyBytes   = makeKey(key);
+    const QByteArray cipherBytes = QByteArray::fromHex(ciphertextHex.toLatin1());
 
     EVP_CIPHER_CTX* ctx = EVP_CIPHER_CTX_new();
     if (!ctx) return "error";
@@ -124,7 +123,7 @@ QString aesDecrypt(const QString& key, const QString& ciphertextHex)
     return QString::fromUtf8(out);
 }
 
-// ─── SHA-384 ─────────────────────────────────────────────────────────────────
+// SHA-384
 
 QString sha384Hash(const QString& data)
 {
@@ -132,7 +131,7 @@ QString sha384Hash(const QString& data)
         QCryptographicHash::hash(data.toUtf8(), QCryptographicHash::Sha384).toHex());
 }
 
-// ─── Method of chords (Regula Falsi) for f(x) = x³ - x - 2 ─────────────────
+// f(x) = x^3 - x - 2
 
 QString chordMethod(double a, double b, double eps)
 {
@@ -159,10 +158,7 @@ QString chordMethod(double a, double b, double eps)
     return QString::number(x, 'f', 10);
 }
 
-// ─── Steganography (LSB in RGB channels) ─────────────────────────────────────
-
-// Layout: [4 bytes len (big-endian)] [message bytes]
-// Each bit stored in the LSB of R, G, B channels sequentially.
+// Steganography (LSB in RGB channels)
 
 QString steganographyEmbed(const QString& srcPath, const QString& dstPath, const QString& message)
 {
@@ -222,7 +218,6 @@ QString steganographyExtract(const QString& imagePath)
 
     img = img.convertToFormat(QImage::Format_ARGB32);
 
-    // Collect LSBs of R, G, B for every pixel
     QVector<int> bits;
     bits.reserve(img.width() * img.height() * 3);
 

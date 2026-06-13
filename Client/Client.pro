@@ -1,20 +1,14 @@
-QT += widgets network
-
+TEMPLATE = app
+TARGET = Client
 CONFIG += c++17
-CONFIG -= app_bundle
 
-DEFINES += QT_DEPRECATED_WARNINGS
-
-SOURCES += \
-    main.cpp \
-    mainwindow.cpp \
-    connectiondialog.cpp
+QT += core gui widgets network
 
 HEADERS += \
-    mainwindow.h \
-    connectiondialog.h
+    connectiondialog.h \
+    mainwindow.h
 
-# Default rules for deployment.
-qnx:                        target.path = /tmp/$${TARGET}/bin
-else: unix:!android:        target.path = /opt/$${TARGET}/bin
-!isEmpty(target.path): INSTALLS += target
+SOURCES += \
+    connectiondialog.cpp \
+    main.cpp \
+    mainwindow.cpp

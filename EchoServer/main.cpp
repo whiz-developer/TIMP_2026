@@ -4,6 +4,6 @@
 int main(int argc, char* argv[])
 {
     QCoreApplication a(argc, argv);
-    MyTcpServer myserv;
-    return a.exec();
+    MyTcpServer server;
+    return QCoreApplication::exec();
 }

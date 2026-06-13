@@ -21,8 +21,7 @@ ConnectionDialog::ConnectionDialog(QWidget* parent) : QDialog(parent)
     form->addRow("Хост:", m_hostEdit);
     form->addRow("Порт:", m_portSpin);
 
-    auto* buttons = new QDialogButtonBox(
-        QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 

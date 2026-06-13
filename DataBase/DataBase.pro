@@ -1,15 +1,8 @@
-QT -= gui
-QT += sql
+TEMPLATE = app
+TARGET = DataBase
+CONFIG += c++17
 
-CONFIG += c++17 console
-CONFIG -= app_bundle
-
-DEFINES += QT_DEPRECATED_WARNINGS
+QT += core sql
 
 SOURCES += \
     main.cpp
-
-# Default rules for deployment.
-qnx:                         target.path = /tmp/$${TARGET}/bin
-else: unix:!android:         target.path = /opt/$${TARGET}/bin
-!isEmpty(target.path): INSTALLS += target

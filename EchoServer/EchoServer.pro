@@ -1,24 +1,19 @@
-QT += network sql gui
+TEMPLATE = app
+TARGET = EchoServer
+CONFIG += c++17
 
-CONFIG += c++17 console
-CONFIG -= app_bundle
+QT += core network gui sql
 
-DEFINES += QT_DEPRECATED_WARNINGS
+LIBS += -lcrypto
 
-unix:  LIBS += -lssl -lcrypto
-win32: LIBS += -lssl -lcrypto
-
-SOURCES += \
-    main.cpp \
-    mytcpserver.cpp \
-    functionsforserver.cpp
+INCLUDEPATH += $$PWD
 
 HEADERS += \
-    mytcpserver.h \
+    dataBase.h \
     functionsforserver.h \
-    dataBase.h
+    mytcpserver.h
 
-# Default rules for deployment.
-qnx:                           target.path = /tmp/$${TARGET}/bin
-else: unix:!android:           target.path = /opt/$${TARGET}/bin
-!isEmpty(target.path): INSTALLS += target
+SOURCES += \
+    functionsforserver.cpp \
+    main.cpp \
+    mytcpserver.cpp
